@@ -44,6 +44,22 @@ const rates = {
     'потолочное': 1.5
   }
 }
+//=============валидация ввода================
+function validateWeld(weld, rates) {
+  if (rates.leg[weld.leg] === undefined) {
+    throw new Error('Нет коэффициента для катета: ' + weld.leg);
+  }
+  if (rates.electrode[weld.electrode] === undefined) {
+    throw new Error('Нет коэффициента для электрода: ' + weld.electrode);
+  }
+  if (rates.position[weld.position] === undefined) {
+    throw new Error('Нет коэффициента для положения: ' + weld.position);
+  }
+  if (!Number.isFinite(weld.length) || weld.length <= 0) {
+    throw new Error('Невалидное значение длины: ' + weld.length);
+  }
+}
+
 
 // создаем объект шов с пустыми свойствами, ввод данных пока не реализован
 const weld = {
@@ -53,16 +69,11 @@ const weld = {
 	position,
 	
 	calculateCost(rates) {
+		validateWeld(this, rates);
 		const cLeg = rates.leg[this.leg];
 		const cElectrode = rates.electrode[this.electrode];
 		const cPosition = rates.position[this.position];
-		// проверки и валидация позже реализовать отдельной функцией
-		if(cLeg === undefined || cElectrode === undefined || cPosition === undefined){
-			throw new Error('Нет коэффициента в справочнике: проверь катет, электрод и положение!');
-		}
-		if(!Number.isFinite(this.length) || this.length <= 0){
-			throw new Error('Невалидное значение длины!');
-		}
+		
 		return cLeg * cElectrode * cPosition * this.length * rates.ratePerMeter
 	}
 }
