@@ -67,7 +67,8 @@ const weld = {
 	}
 }
 try {
-console.log(weld.calculateCost(rates));
+const cost = weld.calculateCost(rates);
+console.log(`Стоимость шва ${cost.toFixed(2)} руб.`);
 } catch (err) {
 console.error('ОШИБКА: ' + err.message);
 process.exitCode = 1; // сообщаем терминалу, что запуск неуспешный
