@@ -17,7 +17,39 @@ const leg = Number(process.argv[2]);
 const electrode  = process.argv[3];
 const position = process.argv[4];
 const length = Number(process.argv[5]);
-
+//==========класс шов==========
+class Weld{
+    constructor(leg, electrode, position, length){
+        this.leg = leg;
+        this.electrode = electrode;
+        this.position = position;
+        this.length = length;
+        this.status = "в работе";
+    }
+    describe(oneLine){
+        if(oneLine){
+            return`катет: ${this.leg}, марка электрода: ${this.electrode}, пространственное положение: ${this.position}, длина шва: ${this.length}, статус: ${this.status}`
+        }
+        return`катет: ${this.leg}\nмарка электрода: ${this.electrode}\nпространственное положение: ${this.position}\nдлина шва: ${this.length}\nстатус: ${this.status}`
+    }
+    addLength(meters){
+        this.length += meters;
+    }
+    finish(){
+        this.status = "сдан";
+    }
+    //==========калькулятор цены==========//	
+	calculateCost(rates) {
+		validateWeld(this, rates);
+		const cLeg = rates.leg[this.leg];
+		const cElectrode = rates.electrode[this.electrode];
+		const cPosition = rates.position[this.position];
+		
+		return cLeg * cElectrode * cPosition * this.length * rates.ratePerMeter
+	}
+}
+//==========создаем объект шва==========//
+const weld = new Weld(leg, electrode, position, length);
 //=========справочник==========//
 const rates = {
 	ratePerMeter : 1500,		// базовая стоимость
@@ -60,26 +92,13 @@ function validateWeld(weld, rates) {
   }
 }
 
-
-// создаем объект шов с пустыми свойствами, ввод данных пока не реализован
-const weld = {
-	leg,		
-	length, 
-	electrode,
-	position,
-	
-	calculateCost(rates) {
-		validateWeld(this, rates);
-		const cLeg = rates.leg[this.leg];
-		const cElectrode = rates.electrode[this.electrode];
-		const cPosition = rates.position[this.position];
-		
-		return cLeg * cElectrode * cPosition * this.length * rates.ratePerMeter
-	}
-}
 try {
 const cost = weld.calculateCost(rates);
 console.log(`Стоимость шва ${cost.toFixed(2)} руб.`);
+console.log(weld.describe(false));
+weld.addLength(1.5);
+weld.finish();
+console.log(weld.describe(true));
 } catch (err) {
 console.error('ОШИБКА: ' + err.message);
 process.exitCode = 1; // сообщаем терминалу, что запуск неуспешный
