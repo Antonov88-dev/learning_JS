@@ -15,41 +15,9 @@ console.log(conver(valueInMeters));*/
 //=========Заглушка ввода для тестов========//
 const leg = Number(process.argv[2]);
 const electrode  = process.argv[3];
-const position = process.argv[4];
+const position = (process.argv[4])?.toLowerCase() ?? ""; // Если position строка, применить toLowerCase иначе подставить ""
 const length = Number(process.argv[5]);
-//==========класс шов==========
-class Weld{
-    constructor(leg, electrode, position, length){
-        this.leg = leg;
-        this.electrode = electrode;
-        this.position = position;
-        this.length = length;
-        this.status = "в работе";
-    }
-    describe(oneLine){
-        if(oneLine){
-            return`катет: ${this.leg}, марка электрода: ${this.electrode}, пространственное положение: ${this.position}, длина шва: ${this.length}, статус: ${this.status}`
-        }
-        return`катет: ${this.leg}\nмарка электрода: ${this.electrode}\nпространственное положение: ${this.position}\nдлина шва: ${this.length}\nстатус: ${this.status}`
-    }
-    addLength(meters){
-        this.length += meters;
-    }
-    finish(){
-        this.status = "сдан";
-    }
-    //==========калькулятор цены==========//	
-	calculateCost(rates) {
-		validateWeld(this, rates);
-		const cLeg = rates.leg[this.leg];
-		const cElectrode = rates.electrode[this.electrode];
-		const cPosition = rates.position[this.position];
-		
-		return cLeg * cElectrode * cPosition * this.length * rates.ratePerMeter
-	}
-}
-//==========создаем объект шва==========//
-const weld = new Weld(leg, electrode, position, length);
+
 //=========справочник==========//
 const rates = {
 	ratePerMeter : 1500,		// базовая стоимость
@@ -75,20 +43,62 @@ const rates = {
     'вертикальное': 1.2,
     'потолочное': 1.5
   }
+  }
+//==========класс шов==========
+class Weld{
+    constructor(leg, electrode, position, length){
+        validateWeld(leg, electrode, position, length);
+        this.leg = leg;
+        this.electrode = electrode;
+        this.position = position;
+        this.length = length;
+        this.status = "в работе";
+    }
+     //==========калькулятор цены==========//	
+    calculateCost(rates) {
+      const cLeg = rates.leg[this.leg];
+      const cElectrode = rates.electrode[this.electrode];
+      const cPosition = rates.position[this.position];
+      
+		return cLeg * cElectrode * cPosition * this.length * rates.ratePerMeter
+	}
+
+    describe(oneLine){
+        if(oneLine){
+            return`катет: ${this.leg}, марка электрода: ${this.electrode}, пространственное положение: ${this.position}, длина шва: ${this.length}, статус: ${this.status}`
+        }
+        return`катет: ${this.leg}\nмарка электрода: ${this.electrode}\nпространственное положение: ${this.position}\nдлина шва: ${this.length}\nстатус: ${this.status}`
+    }
+    addLength(meters){
+        this.length += meters;
+    }
+    finish(){
+        this.status = "сдан";
+    }
 }
+    //==========создаем объект шва==========//
+  
+const weld = new Weld(leg, electrode, position, length);
+
 //=============валидация ввода================
-function validateWeld(weld, rates) {
-  if (rates.leg[weld.leg] === undefined) {
-    throw new Error('Нет коэффициента для катета: ' + weld.leg);
+function validateWeld(leg, electrode, position, length) {
+  if (!Number.isFinite(leg) || leg <= 0){
+    throw new RangeError('Катет не может быть нулевым или отрицательным');
   }
-  if (rates.electrode[weld.electrode] === undefined) {
-    throw new Error('Нет коэффициента для электрода: ' + weld.electrode);
+  if (leg > 16){
+    throw new RangeError('Катет вне допуска (макс: 16)');
   }
-  if (rates.position[weld.position] === undefined) {
-    throw new Error('Нет коэффициента для положения: ' + weld.position);
+  if (rates.leg[leg] === undefined) {
+    throw new Error('Нет коэффициента для катета: ' + leg);
   }
-  if (!Number.isFinite(weld.length) || weld.length <= 0) {
-    throw new Error('Невалидное значение длины: ' + weld.length);
+  if (rates.electrode[electrode] === undefined) {
+    throw new Error('Нет коэффициента для электрода: ' + electrode);
+  }
+  if (rates.position[position] === undefined) {
+    throw new Error('Нет коэффициента для положения: ' + position);
+  }
+  if (!Number.isFinite(length) || length <= 0) {
+    throw new RangeError('Невалидное значение длины: ' + length);
   }
 }
 
