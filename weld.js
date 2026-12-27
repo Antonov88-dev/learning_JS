@@ -14,7 +14,7 @@ console.log(converUnitsArrow(valueInMeters));
 console.log(conver(valueInMeters));*/
 //=========Заглушка ввода для тестов========//
 const leg = Number(process.argv[2]);
-const electrode  = process.argv[3];
+const electrode  = (process.argv[3])?.toUpperCase() ??"";
 const position = (process.argv[4])?.toLowerCase() ?? ""; // Если position строка, применить toLowerCase иначе подставить ""
 const length = Number(process.argv[5]);
 
