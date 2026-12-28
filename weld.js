@@ -46,13 +46,30 @@ const rates = {
   }
 //==========класс шов==========
 class Weld{
+  #leg;
+  #electrode;
+  #position;
+  #length;
     constructor(leg, electrode, position, length){
         validateWeld(leg, electrode, position, length);
-        this.leg = leg;
-        this.electrode = electrode;
-        this.position = position;
-        this.length = length;
+        this.#leg = leg;
+        this.#electrode = electrode;
+        this.#position = position;
+        this.#length = length;
         this.status = "в работе";
+    }
+    //==========Геттеры ==========//
+    get leg(){
+      return this.#leg;
+    }
+    get electrode(){
+      return this.#electrode
+    }
+    get position(){
+      return this.#position;
+
+    }get length(){
+      return this.#length;
     }
      //==========калькулятор цены==========//	
     calculateCost(rates) {
@@ -76,9 +93,6 @@ class Weld{
         this.status = "сдан";
     }
 }
-    //==========создаем объект шва==========//
-  
-const weld = new Weld(leg, electrode, position, length);
 
 //=============валидация ввода================
 function validateWeld(leg, electrode, position, length) {
@@ -103,6 +117,9 @@ function validateWeld(leg, electrode, position, length) {
 }
 
 try {
+      //==========создаем объект шва==========//
+const weld = new Weld(leg, electrode, position, length);
+
 const cost = weld.calculateCost(rates);
 console.log(`Стоимость шва ${cost.toFixed(2)} руб.`);
 console.log(weld.describe(false));
