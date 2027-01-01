@@ -87,7 +87,9 @@ class Weld{
         return`катет: ${this.leg}\nмарка электрода: ${this.electrode}\nпространственное положение: ${this.position}\nдлина шва: ${this.length}\nстатус: ${this.status}`
     }
     addLength(meters){
-        this.length += meters;
+
+        this.#length = validateAddLength(meters, this.#length);
+        
     }
     finish(){
         this.status = "сдан";
@@ -111,11 +113,22 @@ function validateWeld(leg, electrode, position, length) {
   if (rates.position[position] === undefined) {
     throw new Error('Нет коэффициента для положения: ' + position);
   }
-  if (!Number.isFinite(length) || length <= 0) {
+   if (!Number.isFinite(length) || length <= 0) {
     throw new RangeError('Невалидное значение длины: ' + length);
   }
 }
-
+//==========Валидатор AddLength==========//
+function validateAddLength(meters, currentLength){
+   if (!Number.isFinite(meters || meters === 0)) {
+    throw new RangeError('Невалидное изменение длины: ' + meters);
+}
+  const newLength = currentLength + meters;
+  if(currentLength + meters <= 0) {
+    throw new RangeError(`Невозможно изменить длину. Результат: ${newLength}`);
+  }
+  return newLength;
+}
+//==========Ловим возможные ошибки==========//
 try {
       //==========создаем объект шва==========//
 const weld = new Weld(leg, electrode, position, length);
