@@ -12,7 +12,9 @@ let conver = function(num) {
 console.log(converUnits(valueInMeters));
 console.log(converUnitsArrow(valueInMeters));
 console.log(conver(valueInMeters));*/
+
 //=========Заглушка ввода для тестов========//
+
 const leg = Number(process.argv[2]);
 const electrode  = (process.argv[3])?.toUpperCase() ??"";
 const position = (process.argv[4])?.toLowerCase() ?? ""; // Если position строка, применить toLowerCase иначе подставить ""
@@ -50,13 +52,14 @@ class Weld{
   #electrode;
   #position;
   #length;
+  #status;
     constructor(leg, electrode, position, length){
         validateWeld(leg, electrode, position, length);
         this.#leg = leg;
         this.#electrode = electrode;
         this.#position = position;
         this.#length = length;
-        this.status = "в работе";
+        this.#status = "в работе";
     }
     //==========Геттеры ==========//
     get leg(){
@@ -70,6 +73,19 @@ class Weld{
 
     }get length(){
       return this.#length;
+    }
+    get status(){
+      return this.#status
+    }
+    //==========константы==========..
+    static STATUS_IN_WORK = "в работе";
+    static STATUS_DONE = "сдан";
+    //==========сеттер статуса==========//
+    set status(value){
+      if (this.status !== Weld.STATUS_IN_WORK || value !== Weld.STATUS_DONE ){
+        throw new Error( `Недопустимый переход статуса: «${this.#status}» → «${value}»`);
+      }
+      this.#status = value;
     }
      //==========калькулятор цены==========//	
     calculateCost(rates) {
@@ -92,7 +108,7 @@ class Weld{
         
     }
     finish(){
-        this.status = "сдан";
+        this.status = Weld.STATUS_DONE;
     }
 }
 
