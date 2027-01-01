@@ -16,8 +16,8 @@ console.log(conver(valueInMeters));*/
 //=========Заглушка ввода для тестов========//
 
 const leg = Number(process.argv[2]);
-const electrode  = (process.argv[3])?.toUpperCase() ??"";
-const position = (process.argv[4])?.toLowerCase() ?? ""; // Если position строка, применить toLowerCase иначе подставить ""
+const electrode  = (process.argv[3]);
+const position = (process.argv[4]);
 const length = Number(process.argv[5]);
 
 //=========справочник==========//
@@ -54,12 +54,14 @@ class Weld{
   #length;
   #status;
     constructor(leg, electrode, position, length){
+        electrode = String(electrode ?? "").trim().toUpperCase();
+        position = String(position ?? "").trim().toLowerCase();
         validateWeld(leg, electrode, position, length);
-        this.#leg = leg;
         this.#electrode = electrode;
         this.#position = position;
+        this.#leg = leg;
         this.#length = length;
-        this.#status = "в работе";
+        this.#status = Weld.STATUS_IN_WORK;
     }
     //==========Геттеры ==========//
     get leg(){
@@ -112,7 +114,7 @@ class Weld{
     }
 }
 
-//=============валидация ввода================
+//=============Функция валидации================
 function validateWeld(leg, electrode, position, length) {
   if (!Number.isFinite(leg) || leg <= 0){
     throw new RangeError('Катет не может быть нулевым или отрицательным');
